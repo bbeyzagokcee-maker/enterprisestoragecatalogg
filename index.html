@@ -1,0 +1,3408 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StorageMatrix — Enterprise Storage Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — DUAL THEME
+   ============================================================ */
+:root {
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --brand-red:        #EE3C43;
+  --brand-dark-grey:  #959CA1;
+  --brand-grey:       #B0BEC5;
+  --brand-light-grey: #E5ECF2;
+  --brand-light-black:#25333F;
+  --brand-white:      #FFFFFF;
+
+  --dell:    #0076CE;
+  --pure:    #FF6B35;
+  --hpe:     #00B388;
+  --huawei:  #CF0A2C;
+  --netapp:  #009CDE;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --transition-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   0.4s  cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+[data-theme="dark"] {
+  --bg:           #1A2229;
+  --bg-alt:       #1F282F;
+  --surface:      #25333F;
+  --surface2:     #2C3D4A;
+  --surface3:     #344755;
+  --border:       rgba(176,190,197,0.10);
+  --border-hover: rgba(176,190,197,0.20);
+  --border-active:rgba(238,60,67,0.50);
+  --text:         #E5ECF2;
+  --text-sub:     #B0BEC5;
+  --text-muted:   #959CA1;
+  --accent:       #EE3C43;
+  --accent-glow:  rgba(238,60,67,0.14);
+  --accent2:      #FF7B7F;
+  --accent3:      #B0BEC5;
+  --yes:          #5BBF8A;
+  --yes-bg:       rgba(91,191,138,0.10);
+  --no:           #EE3C43;
+  --no-bg:        rgba(238,60,67,0.08);
+  --header-bg:    rgba(26,34,41,0.82);
+  --shadow:       0 8px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.35);
+  --shadow-card:  0 2px 16px rgba(0,0,0,0.40), 0 1px 4px rgba(0,0,0,0.25);
+  --shadow-hover: 0 16px 48px rgba(0,0,0,0.55), 0 4px 16px rgba(238,60,67,0.12);
+  --grid-line:    rgba(176,190,197,0.035);
+  --glass-bg:     rgba(37,51,63,0.72);
+  --glass-border: rgba(176,190,197,0.12);
+}
+
+/* ============================================================
+   LIGHT THEME
+   ============================================================ */
+[data-theme="light"] {
+  --bg:           #F8FAFB;
+  --bg-alt:       #F0F4F7;
+  --surface:      #FFFFFF;
+  --surface2:     #F7FAFB;
+  --surface3:     #EEF2F6;
+  --border:       rgba(37,51,63,0.12);
+  --border-hover: rgba(37,51,63,0.20);
+  --border-active:rgba(238,60,67,0.55);
+  --text:         #1A2229;
+  --text-sub:     #3D4D57;
+  --text-muted:   #7A8A94;
+  --accent:       #EE3C43;
+  --accent-glow:  rgba(238,60,67,0.12);
+  --accent2:      #D82C34;
+  --accent3:      #5F7380;
+  --yes:          #2E9E6A;
+  --yes-bg:       rgba(46,158,106,0.10);
+  --no:           #EE3C43;
+  --no-bg:        rgba(238,60,67,0.10);
+  --header-bg:    rgba(248,250,251,0.92);
+  --shadow:       0 8px 32px rgba(37,51,63,0.10), 0 2px 8px rgba(37,51,63,0.06);
+  --shadow-card:  0 2px 12px rgba(37,51,63,0.08), 0 1px 4px rgba(37,51,63,0.05);
+  --shadow-hover: 0 14px 40px rgba(37,51,63,0.14), 0 4px 14px rgba(238,60,67,0.12);
+  --grid-line:    rgba(37,51,63,0.055);
+  --glass-bg:     rgba(255,255,255,0.80);
+  --glass-border: rgba(37,51,63,0.10);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition-slow), color var(--transition-slow);
+}
+
+/* ============================================================
+   HEADER — GLASSMORPHISM
+   ============================================================ */
+header {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background var(--transition-slow), border-color var(--transition-slow);
+  box-shadow: 0 1px 0 var(--border), 0 4px 24px rgba(0,0,0,0.06);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-mark {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 2px 12px rgba(238,60,67,0.35);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.logo:hover .logo-mark {
+  box-shadow: 0 4px 20px rgba(238,60,67,0.50);
+  transform: scale(1.06);
+}
+
+.logo em { font-style: normal; color: var(--accent); }
+
+.header-right {
+  display: flex; align-items: center; gap: 20px;
+}
+
+.header-stats {
+  display: flex; gap: 28px;
+}
+
+.hstat { text-align: right; }
+
+.hstat-val {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.hstat-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: all var(--transition-normal);
+  color: var(--text);
+  font-weight: 600;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+  transform: rotate(20deg) scale(1.10);
+  box-shadow: 0 0 16px var(--accent-glow), inset 0 0 8px rgba(238,60,67,0.08);
+}
+.theme-toggle:active {
+  transform: rotate(20deg) scale(0.94);
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 72px 32px 56px;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border-active);
+  background: var(--accent-glow);
+  border-radius: 100px;
+  padding: 5px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+  backdrop-filter: blur(8px);
+}
+
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); box-shadow: 0 0 0 0 rgba(238,60,67,0.4); }
+  50% { opacity:0.6; transform:scale(0.8); box-shadow: 0 0 0 5px rgba(238,60,67,0); }
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 0.95;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--accent);
+  text-shadow: 0 2px 24px rgba(238,60,67,0.25);
+}
+
+.hero-sub {
+  color: var(--text-sub);
+  font-size: 16px;
+  font-weight: 400;
+  max-width: 540px;
+  margin: 0 auto 52px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   CONTROL PANEL — GLASSMORPHISM
+   ============================================================ */
+.control-panel {
+  position: relative; z-index: 10;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 32px 40px;
+}
+
+.control-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  transition: box-shadow var(--transition-normal);
+}
+
+.control-box:hover {
+  box-shadow: var(--shadow);
+}
+
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+/* SEARCH INPUT */
+.search-wrap {
+  position: relative;
+  flex: 2;
+  min-width: 260px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+#search-input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: all var(--transition-normal);
+}
+#search-input::placeholder { color: var(--text-muted); }
+#search-input:hover {
+  border-color: var(--border-hover);
+  background: var(--surface3);
+}
+#search-input:focus {
+  border-color: var(--border-active);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 2px 12px rgba(238,60,67,0.08);
+}
+
+.search-wrap:has(#search-input:focus) .search-icon {
+  color: var(--accent);
+}
+
+/* PILL GROUPS */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  transition: all var(--transition-normal);
+  user-select: none;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.pill:hover {
+  border-color: var(--border-hover);
+  color: var(--text-sub);
+  background: var(--surface3);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.10);
+}
+.pill:active {
+  transform: translateY(0) scale(0.97);
+}
+.pill.active {
+  background: var(--accent-glow);
+  border-color: var(--border-active);
+  color: var(--accent);
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+/* Brand pills */
+.pill[data-brand="Dell"].active    { background: rgba(0,118,206,0.12);  border-color: rgba(0,118,206,0.50);  color: var(--dell); }
+.pill[data-brand="Pure"].active    { background: rgba(255,107,53,0.12); border-color: rgba(255,107,53,0.50); color: var(--pure); }
+.pill[data-brand="HPE"].active     { background: rgba(0,179,136,0.12);  border-color: rgba(0,179,136,0.50);  color: var(--hpe); }
+.pill[data-brand="Huawei"].active  { background: rgba(207,10,44,0.12);  border-color: rgba(207,10,44,0.50);  color: var(--huawei); }
+.pill[data-brand="NetApp"].active  { background: rgba(0,156,222,0.12);  border-color: rgba(0,156,222,0.50);  color: var(--netapp); }
+
+.pill .pill-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* SELECT NATIVE */
+.filter-select {
+  padding: 8px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23959ca1' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+  min-width: 160px;
+  transition: all var(--transition-normal);
+}
+.filter-select:hover {
+  border-color: var(--border-hover);
+  background-color: var(--surface3);
+}
+.filter-select:focus {
+  border-color: var(--border-active);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.filter-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* DIVIDER */
+.filter-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* RESULT BAR */
+.result-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.result-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.result-count strong {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.result-actions {
+  display: flex; gap: 8px;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-sub);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+.btn-sm:hover {
+  border-color: var(--border-active);
+  color: var(--accent);
+  background: var(--accent-glow);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px var(--accent-glow);
+}
+.btn-sm:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ============================================================
+   PRODUCTS GRID
+   ============================================================ */
+.products-wrap {
+  position: relative; z-index: 1;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+}
+
+/* BRAND SECTION */
+.brand-section {
+  margin-bottom: 48px;
+}
+
+.brand-section-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-logo-badge {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: 1px solid;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.brand-section-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+/* ============================================================
+   PRODUCT CARD — ENHANCED
+   ============================================================ */
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal),
+    background var(--transition-normal);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  cursor: default;
+  animation: fadeInScale 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.product-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-4px) scale(1.01);
+  background: var(--surface2);
+}
+
+.product-card:active {
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* TOP ACCENT BAR */
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-color, var(--accent)) 0%, transparent 80%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+.product-card:hover::before { opacity: 1; }
+
+/* GLOW OVERLAY */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(238,60,67,0.04) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  pointer-events: none;
+}
+.product-card:hover::after { opacity: 1; }
+
+/* CARD HEADER */
+.card-header {
+  padding: 18px 20px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.card-header:hover {
+  background: var(--surface3);
+  border-bottom-color: var(--accent);
+}
+
+.card-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-family {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.card-model {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.1;
+  transition: color var(--transition-fast);
+}
+.product-card:hover .card-model { color: var(--accent); }
+
+.card-badges {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+}
+
+.badge {
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* CARD BODY */
+.card-body {
+  display: block;
+  padding: 16px 20px;
+}
+
+.card-body.collapsed {
+  display: none;
+}
+
+/* DRAM */
+.dram-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dram-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dram-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-glow);
+  padding: 2px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(238,60,67,0.18);
+  transition: all var(--transition-fast);
+}
+.product-card:hover .dram-val {
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* SPEC SECTIONS */
+.spec-section { margin-bottom: 14px; }
+
+.spec-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.spec-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 5px;
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  text-align: center;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.spec-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+}
+
+.spec-item.yes {
+  background: var(--yes-bg);
+  border-color: rgba(91,191,138,0.20);
+}
+[data-theme="light"] .spec-item.yes {
+  border-color: rgba(46,158,106,0.18);
+}
+
+.spec-item.no {
+  background: var(--no-bg);
+  border-color: rgba(238,60,67,0.12);
+  opacity: 0.6;
+}
+
+.spec-item-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.spec-item.yes .spec-item-name { color: var(--yes); }
+.spec-item.no  .spec-item-name { color: var(--no); opacity: 0.75; }
+
+.spec-item-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+.spec-item.yes .spec-item-icon { color: var(--yes); }
+.spec-item.no  .spec-item-icon { color: var(--no); opacity: 0.5; }
+
+/* NOTES */
+.card-notes {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--brand-grey);
+  transition: border-color var(--transition-fast);
+}
+.product-card:hover .card-notes {
+  border-left-color: var(--accent);
+}
+
+.card-notes-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.card-notes ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-notes li {
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.5;
+  padding-left: 12px;
+  position: relative;
+}
+.card-notes li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* RAID SECTION (NetApp) */
+.raid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 5px;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.product-card:nth-child(1) { animation-delay: 0.02s; }
+.product-card:nth-child(2) { animation-delay: 0.06s; }
+.product-card:nth-child(3) { animation-delay: 0.10s; }
+.product-card:nth-child(4) { animation-delay: 0.14s; }
+.product-card:nth-child(5) { animation-delay: 0.18s; }
+.product-card:nth-child(6) { animation-delay: 0.22s; }
+.product-card:nth-child(7) { animation-delay: 0.26s; }
+.product-card:nth-child(8) { animation-delay: 0.30s; }
+
+.product-card.hidden    { display: none; }
+.brand-section.hidden   { display: none; }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  display: none;
+  text-align: center;
+  padding: 80px 32px;
+  color: var(--text-muted);
+  animation: fadeInScale 0.4s ease both;
+}
+.empty-state.visible { display: block; }
+
+.empty-icon {
+  font-size: 52px;
+  margin-bottom: 18px;
+  opacity: 0.35;
+  filter: grayscale(0.3);
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-sub);
+}
+
+.empty-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   MODAL / POPUP
+   ============================================================ */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s ease forwards;
+  overflow-y: auto;
+}
+.modal.visible { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 600px;
+  width: 90%;
+  margin: 40px auto;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+  position: relative;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.modal-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-family {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.modal-model {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.modal-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-muted);
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+}
+.modal-close:hover {
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-color: var(--border-active);
+}
+
+.modal-body {
+  padding: 24px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   FOOTER — GLASSMORPHISM
+   ============================================================ */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--glass-border);
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.footer-left {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.footer-brands {
+  display: flex; gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  transition: opacity var(--transition-normal);
+  cursor: default;
+}
+.footer-brand:hover { opacity: 0.75; }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.toast {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  padding:16px 20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow);
+  animation:slideInRight 0.3s ease forwards;
+  z-index:2000;
+  max-width:360px;
+  font-size:13px;
+  font-weight:500;
+}
+.toast.success {
+  border-left:4px solid var(--yes);
+  background:rgba(91,191,138,0.08);
+}
+.toast.error {
+  border-left:4px solid var(--no);
+  background:rgba(238,60,67,0.08);
+}
+.toast.info {
+  border-left:4px solid var(--accent);
+  background:var(--accent-glow);
+}
+@keyframes slideInRight {
+  from { transform:translateX(400px); opacity:0; }
+  to { transform:translateX(0); opacity:1; }
+}
+@keyframes slideOutRight {
+  from { transform:translateX(0); opacity:1; }
+  to { transform:translateX(400px); opacity:0; }
+}
+.toast.removing {
+  animation:slideOutRight 0.3s ease forwards;
+}
+
+/* ============================================================
+   RESPONSIVE IMPROVEMENTS
+   ============================================================ */
+@media (max-width: 1024px) {
+  .modal-content { max-width:90vw; }
+  .admin-products-list { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)) !important; }
+}
+@media (max-width: 768px) {
+  .modal-content { width:95%; margin:20px auto; }
+  [data-tab-content] { padding:16px !important; }
+  .create-product-form { grid-template-columns:1fr !important; }
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--brand-grey);
+  border-radius: 3px;
+  opacity: 0.5;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--brand-dark-grey); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  header { padding: 0 20px; }
+  .header-stats { display: none; }
+  .hero { padding: 52px 20px 40px; }
+  .control-panel, .products-wrap { padding-left: 20px; padding-right: 20px; }
+  .control-box { padding: 20px; }
+  .brand-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+  <div class="logo">
+        Storage<em>Matrix</em>
+  </div>
+  <div class="header-right">
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-val" id="total-products">0</div>
+        <div class="hstat-lbl">Ürün</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">5</div>
+        <div class="hstat-lbl">Marka</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="shown-count">0</div>
+        <div class="hstat-lbl">Görüntülenen</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" title="Tema değiştir">🌙</button>
+    <button class="theme-toggle" id="admin-btn" title="Admin Paneli" style="background: rgba(238,60,67,0.2); border-color: rgba(238,60,67,0.4);">⚙️</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Enterprise Storage Kataloğu
+  </div>
+  <h1>Kurumsal <em>Depolama</em><br>Sistemleri</h1>
+</section>
+
+<!-- ============================================================
+     CONTROL PANEL
+     ============================================================ -->
+<div class="control-panel">
+  <div class="control-box">
+
+    <!-- ROW 1: Search + Marka + Ürün Ailesi -->
+    <div class="filter-row">
+      <div class="filter-group" style="flex:2;min-width:260px;">
+        <div class="filter-label">Ürün Ara</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Model adı veya aile ara... (örn: PowerStore, AFF A90)">
+        </div>
+      </div>
+      <div class="filter-group" style="flex:2;">
+        <div class="filter-label">Marka</div>
+        <div class="pill-group" id="brand-filters">
+          <div class="pill active" data-brand="all">Tümü</div>
+          <div class="pill" data-brand="Dell"><span class="pill-dot" style="background:var(--dell)"></span>Dell</div>
+          <div class="pill" data-brand="Pure"><span class="pill-dot" style="background:var(--pure)"></span>Pure Storage</div>
+          <div class="pill" data-brand="HPE"><span class="pill-dot" style="background:var(--hpe)"></span>HPE</div>
+          <div class="pill" data-brand="Huawei"><span class="pill-dot" style="background:var(--huawei)"></span>Huawei</div>
+          <div class="pill" data-brand="NetApp"><span class="pill-dot" style="background:var(--netapp)"></span>NetApp</div>
+        </div>
+      </div>
+      <div class="filter-group" style="min-width:160px;flex:0 0 auto;">
+        <div class="filter-label">Ürün Ailesi</div>
+        <select class="filter-select" id="family-filter">
+          <option value="all">Tüm Aileler</option>
+          <optgroup label="Dell">
+            <option value="PowerMax">PowerMax</option>
+            <option value="PowerStore">PowerStore</option>
+            <option value="PowerScale">PowerScale</option>
+            <option value="ObjectScale">ObjectScale</option>
+          </optgroup>
+          <optgroup label="Pure Storage">
+            <option value="FlashArray XL">FlashArray XL</option>
+            <option value="FlashArray X">FlashArray X</option>
+            <option value="FlashArray C">FlashArray C</option>
+            <option value="FlashArray E">FlashArray E</option>
+            <option value="FlashArray ST">FlashArray ST</option>
+            <option value="FlashBlade EXA">FlashBlade EXA</option>
+            <option value="FlashBlade E">FlashBlade E</option>
+            <option value="FlashBlade S">FlashBlade S</option>
+          </optgroup>
+          <optgroup label="HPE">
+            <option value="Alletra MP B10000">Alletra MP B10000</option>
+            <option value="Alletra MP X10000">Alletra MP X10000</option>
+          </optgroup>
+          <optgroup label="Huawei">
+            <option value="OceanStor Dorado">OceanStor Dorado</option>
+            <option value="OceanStor Capacity">OceanStor Capacity Flash</option>
+            <option value="OceanStor Pacific">OceanStor Pacific</option>
+            <option value="OceanStor">OceanStor</option>
+          </optgroup>
+          <optgroup label="NetApp">
+            <option value="AFF A Series">AFF A Series</option>
+            <option value="AFF C Series">AFF C Series</option>
+            <option value="FAS Series">FAS Series</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- ROW 2: Protocol Filters -->
+    <div class="filter-row">
+      <div class="filter-group" style="flex:1;">
+        <div class="filter-label">Protokol Filtrele</div>
+        <div class="pill-group" id="protocol-filters">
+          <div class="pill active" data-proto="all">Tümü</div>
+          <div class="pill" data-proto="SMB">SMB</div>
+          <div class="pill" data-proto="NFS">NFS</div>
+          <div class="pill" data-proto="S3">S3</div>
+          <div class="pill" data-proto="iSCSI">iSCSI</div>
+          <div class="pill" data-proto="FC">FC</div>
+          <div class="pill" data-proto="NVMe/FC">NVMe/FC</div>
+          <div class="pill" data-proto="NVMe/TCP">NVMe/TCP</div>
+          <div class="pill" data-proto="FICON">FICON</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- ROW 3: Disk Tipi -->
+    <div class="filter-row">
+      <div class="filter-group">
+        <div class="filter-label">Disk Tipi</div>
+        <div class="pill-group" id="disk-filters">
+          <div class="pill active" data-disk="all">Tümü</div>
+          <div class="pill" data-disk="NVMe TLC SSD">NVMe TLC</div>
+          <div class="pill" data-disk="NVMe QLC SSD">NVMe QLC</div>
+          <div class="pill" data-disk="SAS SSD">SAS SSD</div>
+          <div class="pill" data-disk="NL-SAS">NL-SAS</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- RESULT BAR -->
+    <div class="result-bar">
+      <div class="result-count">
+        <strong id="result-num">0</strong> ürün görüntüleniyor
+      </div>
+      <div class="result-actions">
+        <button class="btn-sm" id="reset-filters">Filtreleri Sıfırla</button>
+        <button class="btn-sm" id="expand-all">Tümünü Aç</button>
+        <button class="btn-sm" id="collapse-all">Tümünü Kapat</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     PRODUCTS
+     ============================================================ -->
+<div class="products-wrap" id="products-wrap">
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-title">Ürün Bulunamadı</div>
+    <div class="empty-sub">Filtre veya arama kriterlerini değiştirerek tekrar deneyin.</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL / POPUP
+     ============================================================ -->
+<div class="modal" id="product-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-family" id="modal-family"></div>
+        <div class="modal-model" id="modal-model"></div>
+      </div>
+      <div class="modal-badges" id="modal-badges"></div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADMIN MODAL / PANEL
+     ============================================================ -->
+<div class="modal" id="admin-modal">
+  <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow: auto;">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-family">Admin Paneli</div>
+        <div class="modal-model" id="admin-status">Giriş yapınız</div>
+      </div>
+      <button class="modal-close" id="admin-modal-close">✕</button>
+    </div>
+    
+    <div class="modal-body" id="admin-body">
+      <!-- LOGIN SECTION -->
+      <div id="admin-login-section" style="padding:40px 20px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:16px;">🔐</div>
+        <h2 style="font-family:var(--font-display);font-weight:700;font-size:24px;letter-spacing:0.5px;color:var(--text);margin-bottom:8px;text-transform:uppercase;">Admin Paneli</h2>
+        <p style="margin-bottom:24px;color:var(--text-muted);font-size:14px;">Yönetim paneline erişmek için şifrenizi giriniz</p>
+        
+        <div style="max-width:320px;margin:0 auto;">
+          <div style="margin-bottom:16px;">
+            <label for="admin-password" style="display:block;margin-bottom:8px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;">Şifre</label>
+            <input type="password" id="admin-password" placeholder="Admin Şifre" aria-label="Admin şifresi" style="width:100%;padding:12px 16px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+          </div>
+          <button id="admin-login-btn" aria-label="Admin paneline giriş yap" style="width:100%;padding:12px 24px;background:linear-gradient(135deg, var(--accent), #ff7b7f);color:white;border:none;border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;transition:all var(--transition-normal);box-shadow:0 4px 12px rgba(238,60,67,0.25);">🔓 Giriş Yap</button>
+          
+          <div style="margin-top:20px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-md);">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:6px;">Varsayılan Şifre</div>
+            <code style="background:var(--surface);padding:6px 10px;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:13px;color:var(--accent);font-weight:600;">admin123</code>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ADMIN SECTION (Hidden by default) -->
+      <div id="admin-content-section" style="display:none;">
+        <!-- Tabs -->
+        <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+          <button class="admin-tab active" data-tab="products" style="padding:8px 16px;border:none;background:transparent;color:var(--text);cursor:pointer;border-bottom:2px solid var(--accent);font-weight:600;">Ürünleri Yönet</button>
+          <button class="admin-tab" data-tab="create" style="padding:8px 16px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-weight:600;">Yeni Ürün Ekle</button>
+          <button class="admin-tab" data-tab="settings" style="padding:8px 16px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-weight:600;">Ayarlar</button>
+        </div>
+
+        <!-- Products List Tab -->
+        <div class="admin-tab-content" id="tab-products" style="display:block;">
+          <!-- SEARCH & FILTER BAR -->
+          <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <input type="text" id="admin-search" placeholder="🔍 Ürün ara (Model, Aile, Marka)..." aria-label="Ürünlerde arama yap" style="width:100%;padding:10px 14px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:var(--radius-md);font-size:13px;font-family:var(--font-body);transition:all var(--transition-normal);">
+            </div>
+            <select id="admin-brand-filter" aria-label="Marka bazında filtrele" style="padding:10px 12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:var(--radius-md);font-size:13px;font-family:var(--font-body);cursor:pointer;transition:all var(--transition-normal);">
+              <option value="">Tüm Markalar</option>
+              <option value="Dell">Dell</option>
+              <option value="Pure">Pure Storage</option>
+              <option value="HPE">HPE</option>
+              <option value="Huawei">Huawei</option>
+              <option value="NetApp">NetApp</option>
+            </select>
+            <button id="admin-stats-btn" aria-label="Ürün istatistiklerini göster" style="padding:10px 16px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:13px;transition:all var(--transition-normal);">📊 İstatistikler</button>
+            <button id="admin-export-btn" aria-label="Ürünleri JSON dosyası olarak indir" style="padding:10px 16px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:13px;transition:all var(--transition-normal);">💾 İndir</button>
+            <button id="admin-import-btn" aria-label="JSON dosyasından ürünleri yükle" style="padding:10px 16px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:13px;transition:all var(--transition-normal);">📁 Yükle</button>
+          </div>
+
+          <!-- Hidden file input for import -->
+          <input type="file" id="admin-import-file" accept=".json" style="display:none;">
+
+          <!-- STATS PANEL (Hidden) -->
+          <div id="admin-stats-panel" style="display:none;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;" id="stats-content"></div>
+          </div>
+
+          <!-- PRODUCTS LIST GRID -->
+          <div id="admin-products-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;"></div>
+        </div>
+
+        <!-- Create Product Tab -->
+        <div class="admin-tab-content" id="tab-create" style="display:none;">
+          <form id="create-product-form" style="display:grid;gap:24px;max-width:700px;">
+            
+            <!-- TEMEL BİLGİLER SECTION -->
+            <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+              <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:18px;">📦</span> Temel Bilgiler
+              </div>
+              
+              <div style="display:grid;gap:12px;">
+                <div>
+                  <label for="new-brand" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Marka</label>
+                  <select id="new-brand" aria-label="Ürün markası seçin" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);cursor:pointer;transition:all var(--transition-normal);" onchange="this.style.borderColor=this.value?'var(--border-active)':'var(--border)'">
+                    <option value="">Seç...</option>
+                    <option value="Dell">🟦 Dell Technologies</option>
+                    <option value="Pure">🟧 Pure Storage</option>
+                    <option value="HPE">🟩 HPE</option>
+                    <option value="Huawei">🟥 Huawei</option>
+                    <option value="NetApp">🟦 NetApp</option>
+                  </select>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div>
+                    <label for="new-family" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Aile</label>
+                    <input type="text" id="new-family" placeholder="örn: PowerMax" aria-label="Ürün ailesi adı" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                  </div>
+                  <div>
+                    <label for="new-model" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Model</label>
+                    <input type="text" id="new-model" placeholder="örn: PowerMax 2500" aria-label="Ürün modeli" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                  </div>
+                </div>
+
+                <div>
+                  <label for="new-dram" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">DRAM / Bellek</label>
+                  <input type="text" id="new-dram" placeholder="örn: 256 GB" aria-label="Bellek miktarı" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                </div>
+              </div>
+            </div>
+
+            <!-- META BİLGİLERİ SECTION -->
+            <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+              <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:18px;">🏷️</span> Kategorizasyon
+              </div>
+              
+              <div style="display:grid;gap:12px;">
+                <div>
+                  <label for="new-badge" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Badge (Etiket)</label>
+                  <input type="text" id="new-badge" placeholder="örn: All-Flash, QLC, Hybrid..." aria-label="Ürün badge'i" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                </div>
+                <div>
+                  <label for="new-arch" style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Mimari Türü</label>
+                  <input type="text" id="new-arch" placeholder="örn: Scale-Out Block, All-Flash Unified..." aria-label="Mimari türü" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                </div>
+              </div>
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" style="padding:12px 24px;background:linear-gradient(135deg, var(--accent), #ff7b7f);color:white;border:none;border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;transition:all var(--transition-normal);box-shadow:0 4px 12px rgba(238,60,67,0.25);display:flex;align-items:center;justify-content:center;gap:8px;">
+              <span>➕ Ürün Oluştur</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="admin-tab-content" id="tab-settings" style="display:none;">
+          <!-- ADMIN INFO SECTION -->
+          <div style="padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">🔐</span> Admin Hesabı
+            </div>
+            <p style="font-size:13px;color:var(--text);margin-bottom:4px;">
+              <strong>Durum:</strong> <span style="color:var(--yes);font-weight:700;">✓ Giriş Yapılmış</span>
+            </p>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
+              Admin hesabından çıkış yapmak için aşağıdaki butona tıkla
+            </p>
+            <button id="logout-btn" style="padding:10px 20px;background:linear-gradient(135deg, var(--accent), #ff7b7f);color:white;border:none;border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;transition:all var(--transition-normal);box-shadow:0 2px 8px rgba(238,60,67,0.15);">🚪 Çıkış Yap</button>
+          </div>
+
+          <!-- DATA MANAGEMENT SECTION -->
+          <div style="padding:20px;background:rgba(238,60,67,0.08);border:1px solid rgba(238,60,67,0.3);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">⚠️</span> Verileri Yönet
+            </div>
+            <p style="font-size:13px;color:var(--text);margin-bottom:12px;">
+              <strong>Verileri Temizle:</strong>
+            </p>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
+              Tüm özel ürün verilerini sil ve varsayılan ürünleri geri yükle. Bu işlem geri alınamaz.
+            </p>
+            <button id="reset-data-btn" style="padding:10px 20px;background:rgba(238,60,67,0.15);color:var(--accent);border:1px solid var(--accent);border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;transition:all var(--transition-normal);">🔄 Verileri Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-left">StorageMatrix © 2025 — Enterprise Storage Kataloğu</div>
+  <div class="footer-brands">
+    <span class="footer-brand" style="color:var(--dell)">Dell Technologies</span>
+    <span class="footer-brand" style="color:var(--pure)">Pure Storage</span>
+    <span class="footer-brand" style="color:var(--hpe)">HPE</span>
+    <span class="footer-brand" style="color:var(--huawei)">Huawei</span>
+    <span class="footer-brand" style="color:var(--netapp)">NetApp</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   ADMIN MANAGEMENT SYSTEM + NOTIFICATIONS
+   ============================================================ */
+
+// Toast Notification Sistemi
+function showToast(message, type = 'info', duration = 3000) {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  toast.setAttribute('role', 'alert');
+  toast.setAttribute('aria-live', 'polite');
+  
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.classList.add('removing');
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+// Form Validasyonu
+function validateProductForm(data) {
+  const errors = [];
+  if (!data.brand || data.brand.trim() === '') errors.push('Marka seçilmelidir');
+  if (!data.family || data.family.trim() === '') errors.push('Ürün Ailesi zorunludur');
+  if (!data.model || data.model.trim() === '') errors.push('Model adı zorunludur');
+  if (!data.badge || data.badge.trim() === '') errors.push('Badge bilgisi zorunludur');
+  
+  return { valid: errors.length === 0, errors };
+}
+
+// Ürün kopyalama
+function duplicateProduct(index) {
+  const original = products[index];
+  const copy = { ...original };
+  copy.model = `${original.model} (Kopya)`;
+  copy.family = original.family;
+  
+  products.push(copy);
+  saveProductsToStorage(products);
+  renderAll();
+  updateAdminProductsList();
+  showToast('✅ Ürün başarıyla kopyalandı', 'success');
+}
+
+// Statistics
+function getProductStats() {
+  const stats = {
+    total: products.length,
+    byBrand: {},
+    protocols: {},
+    disks: {}
+  };
+  
+  products.forEach(p => {
+    // Brand
+    stats.byBrand[p.brand] = (stats.byBrand[p.brand] || 0) + 1;
+    
+    // Protocols
+    Object.entries(p.protocols).forEach(([name, val]) => {
+      if (val === '+') {
+        stats.protocols[name] = (stats.protocols[name] || 0) + 1;
+      }
+    });
+    
+    // Disks
+    Object.entries(p.disks).forEach(([name, val]) => {
+      if (val === '+') {
+        stats.disks[name] = (stats.disks[name] || 0) + 1;
+      }
+    });
+  });
+  
+  return stats;
+}
+
+// Export veri
+function exportProductsToJSON() {
+  const data = JSON.stringify(products, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `storageMatrix_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Veriler başarıyla indirildi', 'success');
+}
+
+// Import veri
+function importProductsFromJSON(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Geçersiz format');
+      
+      products = imported;
+      saveProductsToStorage(products);
+      renderAll();
+      updateAdminProductsList();
+      showToast('✅ Veriler başarıyla yüklendi', 'success');
+    } catch (err) {
+      showToast('❌ Veri yükleme hatası: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+const ADMIN_PASSWORD = 'admin123';
+let adminLoggedIn = false;
+
+/* ============================================================
+   GLOBAL STATE — ADVANCED FEATURES
+   ============================================================ */
+let appState = {
+  favorites: [],
+  comparison: [],
+  searchHistory: [],
+  recentlyViewed: [],
+  viewMode: 'grid', // 'grid' or 'list'
+  sortBy: 'model',  // 'model', 'brand', 'family'
+  selectedProducts: [],
+  advancedFilters: {
+    protocols: [],
+    diskTypes: [],
+    raidLevels: [],
+    badges: []
+  },
+  preferences: {
+    itemsPerPage: 12,
+    autoSave: true,
+    notifications: true
+  },
+  undo: [],
+  redo: []
+};
+
+// localStorage'dan state yükleme
+function loadAppState() {
+  const stored = localStorage.getItem('storageMatrix_state');
+  if (stored) {
+    try {
+      const loaded = JSON.parse(stored);
+      appState = { ...appState, ...loaded };
+    } catch (e) {
+      console.error('State okunamadı:', e);
+    }
+  }
+}
+
+// State'i localStorage'a kaydet
+function saveAppState() {
+  try {
+    localStorage.setItem('storageMatrix_state', JSON.stringify({
+      favorites: appState.favorites,
+      searchHistory: appState.searchHistory,
+      viewMode: appState.viewMode,
+      sortBy: appState.sortBy,
+      preferences: appState.preferences,
+      recentlyViewed: appState.recentlyViewed
+    }));
+  } catch (e) {
+    console.error('State kaydedilemedi:', e);
+  }
+}
+
+// localStorage'dan veri yükleme fonksiyonu
+function loadProductsFromStorage() {
+  const stored = localStorage.getItem('storageMatrix_products');
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      console.error('localStorage verisi okunamadı:', e);
+      return null;
+    }
+  }
+  return null;
+}
+
+// localStorage'a veri kaydetme
+function saveProductsToStorage(products) {
+  localStorage.setItem('storageMatrix_products', JSON.stringify(products));
+}
+
+// Admin kimlik doğrulama
+function authenticateAdmin(password) {
+  return password === ADMIN_PASSWORD;
+}
+
+/* ============================================================
+   FAVORITES MANAGEMENT
+   ============================================================ */
+function toggleFavorite(productIndex) {
+  if (appState.favorites.includes(productIndex)) {
+    appState.favorites = appState.favorites.filter(idx => idx !== productIndex);
+    showToast('💔 Favorilerden kaldırıldı', 'info');
+  } else {
+    appState.favorites.push(productIndex);
+    showToast('❤️ Favorilere eklendi', 'success');
+  }
+  saveAppState();
+  renderAll();
+}
+
+function isProductFavorited(productIndex) {
+  return appState.favorites.includes(productIndex);
+}
+
+/* ============================================================
+   COMPARISON MANAGEMENT
+   ============================================================ */
+function addToComparison(productIndex) {
+  if (!appState.comparison.includes(productIndex)) {
+    if (appState.comparison.length >= 5) {
+      showToast('⚠️ Maksimum 5 ürün karşılaştırılabilir', 'error');
+      return;
+    }
+    appState.comparison.push(productIndex);
+    showToast('✅ Karşılaştırmaya eklendi', 'success');
+  }
+  saveAppState();
+}
+
+function removeFromComparison(productIndex) {
+  appState.comparison = appState.comparison.filter(idx => idx !== productIndex);
+  saveAppState();
+}
+
+function isProductInComparison(productIndex) {
+  return appState.comparison.includes(productIndex);
+}
+
+function clearComparison() {
+  appState.comparison = [];
+  saveAppState();
+}
+
+function getComparisonProducts() {
+  return appState.comparison.map(idx => products[idx]);
+}
+
+/* ============================================================
+   SEARCH HISTORY MANAGEMENT
+   ============================================================ */
+function saveSearchHistory(query) {
+  if (query.trim().length > 0) {
+    appState.searchHistory = appState.searchHistory.filter(q => q !== query);
+    appState.searchHistory.unshift(query);
+    appState.searchHistory = appState.searchHistory.slice(0, 20);
+    saveAppState();
+  }
+}
+
+function getSearchHistory() {
+  return appState.searchHistory;
+}
+
+function clearSearchHistory() {
+  appState.searchHistory = [];
+  saveAppState();
+  showToast('🗑️ Arama geçmişi temizlendi', 'info');
+}
+
+/* ============================================================
+   RECENTLY VIEWED MANAGEMENT
+   ============================================================ */
+function addToRecentlyViewed(productIndex) {
+  appState.recentlyViewed = appState.recentlyViewed.filter(idx => idx !== productIndex);
+  appState.recentlyViewed.unshift(productIndex);
+  appState.recentlyViewed = appState.recentlyViewed.slice(0, 10);
+  saveAppState();
+}
+
+function getRecentlyViewed() {
+  return appState.recentlyViewed.map(idx => ({ index: idx, product: products[idx] })).filter(p => p.product);
+}
+
+/* ============================================================
+   VIEW & SORT MANAGEMENT
+   ============================================================ */
+function toggleViewMode() {
+  appState.viewMode = appState.viewMode === 'grid' ? 'list' : 'grid';
+  saveAppState();
+  renderAll();
+}
+
+function setSortBy(sortField) {
+  appState.sortBy = sortField;
+  saveAppState();
+  renderAll();
+}
+
+function getSortedProducts(productsArray) {
+  const sorted = [...productsArray];
+  switch(appState.sortBy) {
+    case 'brand':
+      sorted.sort((a, b) => a.brand.localeCompare(b.brand));
+      break;
+    case 'family':
+      sorted.sort((a, b) => a.family.localeCompare(b.family));
+      break;
+    case 'model':
+    default:
+      sorted.sort((a, b) => a.model.localeCompare(b.model));
+  }
+  return sorted;
+}
+
+/* ============================================================
+   MULTI-SELECT MANAGEMENT
+   ============================================================ */
+function toggleProductSelection(productIndex) {
+  if (appState.selectedProducts.includes(productIndex)) {
+    appState.selectedProducts = appState.selectedProducts.filter(idx => idx !== productIndex);
+  } else {
+    appState.selectedProducts.push(productIndex);
+  }
+  renderAll();
+}
+
+function selectAllProducts() {
+  appState.selectedProducts = products.map((_, idx) => idx);
+  renderAll();
+}
+
+function deselectAllProducts() {
+  appState.selectedProducts = [];
+  renderAll();
+}
+
+function deleteSelectedProducts() {
+  if (appState.selectedProducts.length === 0) {
+    showToast('⚠️ Silinecek ürün seçiniz', 'error');
+    return;
+  }
+  const confirmed = confirm(`${appState.selectedProducts.length} ürünü silmek istediğinizden emin misiniz?`);
+  if (confirmed) {
+    // En yüksek indexten en düşüğe doğru sil
+    appState.selectedProducts.sort((a, b) => b - a);
+    appState.selectedProducts.forEach(idx => {
+      products.splice(idx, 1);
+    });
+    saveProductsToStorage(products);
+    appState.selectedProducts = [];
+    renderAll();
+    showToast('🗑️ Seçili ürünler silindi', 'success');
+  }
+}
+
+/* ============================================================
+   ADVANCED FILTERS & ANALYTICS
+   ============================================================ */
+function getProductStats() {
+  const stats = {
+    total: products.length,
+    byBrand: {},
+    byBadge: {},
+    byProtocol: {},
+    byDiskType: {},
+    duplicates: [],
+    empty: []
+  };
+
+  const brandCount = {};
+  const badgeCount = {};
+  const protocolCount = {};
+  const diskCount = {};
+  const modelMap = {};
+
+  products.forEach((product, idx) => {
+    // Brand
+    brandCount[product.brand] = (brandCount[product.brand] || 0) + 1;
+    
+    // Badge
+    badgeCount[product.badge] = (badgeCount[product.badge] || 0) + 1;
+    
+    // Protocols
+    Object.entries(product.protocols || {}).forEach(([proto, val]) => {
+      if (val === '+') protocolCount[proto] = (protocolCount[proto] || 0) + 1;
+    });
+    
+    // Disk types
+    Object.entries(product.disks || {}).forEach(([disk, val]) => {
+      if (val === '+') diskCount[disk] = (diskCount[disk] || 0) + 1;
+    });
+    
+    // Check for duplicates
+    const key = `${product.brand}-${product.model}`;
+    if (modelMap[key]) {
+      if (!stats.duplicates.includes(modelMap[key])) stats.duplicates.push(modelMap[key]);
+      if (!stats.duplicates.includes(idx)) stats.duplicates.push(idx);
+    }
+    modelMap[key] = idx;
+    
+    // Check for empty required fields
+    if (!product.model || !product.family || !product.brand) {
+      stats.empty.push(idx);
+    }
+  });
+
+  stats.byBrand = brandCount;
+  stats.byBadge = badgeCount;
+  stats.byProtocol = protocolCount;
+  stats.byDiskType = diskCount;
+
+  return stats;
+}
+
+/* ============================================================
+   UNDO/REDO SYSTEM
+   ============================================================ */
+function pushUndoState() {
+  appState.undo.push(JSON.parse(JSON.stringify(products)));
+  appState.redo = [];
+  // Limit undo history
+  if (appState.undo.length > 20) appState.undo.shift();
+}
+
+function undo() {
+  if (appState.undo.length === 0) {
+    showToast('⚠️ Geri alınacak işlem yok', 'error');
+    return;
+  }
+  appState.redo.push(JSON.parse(JSON.stringify(products)));
+  products = appState.undo.pop();
+  saveProductsToStorage(products);
+  renderAll();
+  showToast('↩️ Geri alındı', 'info');
+}
+
+function redo() {
+  if (appState.redo.length === 0) {
+    showToast('⚠️ İleri alınacak işlem yok', 'error');
+    return;
+  }
+  appState.undo.push(JSON.parse(JSON.stringify(products)));
+  products = appState.redo.pop();
+  saveProductsToStorage(products);
+  renderAll();
+  showToast('↪️ İleri alındı', 'info');
+}
+
+// Ürün düzenleme modal'ı oluştur
+function createEditProductModal(index, product) {
+  const protocolOptions = ['SMB', 'NFS', 'S3', 'iSCSI', 'FC', 'NVMe/FC', 'NVMe/TCP', 'FICON'];
+  const diskOptions = ['SAS SSD', 'NVMe TLC SSD', 'NVMe QLC SSD', 'NL-SAS'];
+  
+  let protocolsHtml = '';
+  protocolOptions.forEach(proto => {
+    const val = product.protocols[proto] || '-';
+    protocolsHtml += `
+      <label style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px;">
+        <input type="checkbox" class="proto-check" data-proto="${proto}" ${val === '+' ? 'checked' : ''}>
+        ${proto}
+      </label>`;
+  });
+
+  let disksHtml = '';
+  diskOptions.forEach(disk => {
+    const val = product.disks[disk] || '-';
+    disksHtml += `
+      <label style="display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px;">
+        <input type="checkbox" class="disk-check" data-disk="${disk}" ${val === '+' ? 'checked' : ''}>
+        ${disk}
+      </label>`;
+  });
+
+  const modal = document.createElement('div');
+  modal.className = 'modal visible';
+  modal.style.zIndex = '1001';
+  modal.innerHTML = `
+    <div class="modal-content" style="max-width:900px;max-height:90vh;overflow-y:auto;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-family">${product.family}</div>
+          <div class="modal-model">${product.model}</div>
+        </div>
+        <button class="modal-close edit-modal-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:24px;">
+        <form class="edit-product-form" data-index="${index}" style="display:grid;gap:24px;">
+          
+          <!-- TEMEL BİLGİLER SECTION -->
+          <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">📦</span> Temel Bilgiler
+            </div>
+            <div style="display:grid;gap:12px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                  <label style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Aile</label>
+                  <input type="text" class="edit-family" value="${product.family}" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                </div>
+                <div>
+                  <label style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Model</label>
+                  <input type="text" class="edit-model" value="${product.model}" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+                </div>
+              </div>
+              <div>
+                <label style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">DRAM / Bellek</label>
+                <input type="text" class="edit-dram" value="${product.dram}" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+              </div>
+            </div>
+          </div>
+
+          <!-- KATEGORİZASYON SECTION -->
+          <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">🏷️</span> Kategorizasyon
+            </div>
+            <div style="display:grid;gap:12px;">
+              <div>
+                <label style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Badge (Etiket)</label>
+                <input type="text" class="edit-badge" value="${product.badge}" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+              </div>
+              <div>
+                <label style="display:block;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.05em;">Mimari Türü</label>
+                <input type="text" class="edit-arch" value="${product.archType}" style="width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:14px;font-family:var(--font-body);transition:all var(--transition-normal);">
+              </div>
+            </div>
+          </div>
+
+          <!-- PROTOKOLLER SECTION -->
+          <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">🔌</span> Protokoller
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+              ${protocolsHtml}
+            </div>
+          </div>
+
+          <!-- DISK TİPLERİ & ÖZELLIKLERI SECTION -->
+          <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">💾</span> Depolama & Özellikler
+            </div>
+            
+            <div style="display:grid;gap:16px;">
+              <div>
+                <div style="font-weight:600;font-size:12px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">Disk Tipleri</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+                  ${disksHtml}
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:12px;">
+                <div style="font-weight:600;font-size:12px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">Veri Azaltma</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-normal);">
+                    <input type="checkbox" class="dedup-check" ${product.dataReduction?.Deduplication === '+' ? 'checked' : ''} style="cursor:pointer;">
+                    <span style="font-weight:600;font-size:13px;color:var(--text);">Deduplication</span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-normal);">
+                    <input type="checkbox" class="compress-check" ${product.dataReduction?.Compression === '+' ? 'checked' : ''} style="cursor:pointer;">
+                    <span style="font-weight:600;font-size:13px;color:var(--text);">Compression</span>
+                  </label>
+                </div>
+              </div>
+
+              ${product.raidLevels ? `
+              <div style="border-top:1px solid var(--border);padding-top:12px;">
+                <div style="font-weight:600;font-size:12px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">RAID Seviyeleri</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                  <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-normal);">
+                    <input type="checkbox" class="raid4-check" ${product.raidLevels?.RAID4 === '+' ? 'checked' : ''} style="cursor:pointer;">
+                    <span style="font-weight:600;font-size:12px;color:var(--text);">RAID 4</span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-normal);">
+                    <input type="checkbox" class="raiddp-check" ${product.raidLevels?.['RAID-DP'] === '+' ? 'checked' : ''} style="cursor:pointer;">
+                    <span style="font-weight:600;font-size:12px;color:var(--text);">RAID-DP</span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-normal);">
+                    <input type="checkbox" class="raidtec-check" ${product.raidLevels?.['RAID-TEC'] === '+' ? 'checked' : ''} style="cursor:pointer;">
+                    <span style="font-weight:600;font-size:12px;color:var(--text);">RAID-TEC</span>
+                  </label>
+                </div>
+              </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- NOTLAR SECTION -->
+          <div style="padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);">
+            <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">📝</span> Notlar
+            </div>
+            <textarea class="edit-notes" style="width:100%;padding:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-md);font-size:13px;min-height:100px;font-family:var(--font-body);resize:vertical;transition:all var(--transition-normal);">${product.notes ? product.notes.join('\n') : ''}</textarea>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Her satır ayrı bir not olarak kaydedilecek</div>
+          </div>
+
+          <!-- BUTTONS SECTION -->
+          <div style="display:flex;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid var(--border);">
+            <button type="submit" style="flex:2;padding:12px 24px;background:linear-gradient(135deg, var(--accent), #ff7b7f);color:white;border:none;border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:0.1em;transition:all var(--transition-normal);box-shadow:0 4px 12px rgba(238,60,67,0.25);">✅ Kaydet</button>
+            <button type="button" class="edit-modal-close" style="flex:1;padding:12px 24px;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;transition:all var(--transition-normal);">✕ İptal</button>
+            <button type="button" class="delete-product-btn" data-index="${index}" style="flex:1;padding:12px 24px;background:rgba(238,60,67,0.1);color:var(--accent);border:1px solid rgba(238,60,67,0.3);border-radius:var(--radius-md);cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;transition:all var(--transition-normal);">🗑️ Sil</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  // Handlers
+  modal.querySelector('.edit-modal-close').addEventListener('click', () => modal.remove());
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.remove();
+  });
+
+  modal.querySelector('.edit-product-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const updated = { ...product };
+    updated.family = modal.querySelector('.edit-family').value;
+    updated.model = modal.querySelector('.edit-model').value;
+    updated.dram = modal.querySelector('.edit-dram').value;
+    updated.badge = modal.querySelector('.edit-badge').value;
+    updated.archType = modal.querySelector('.edit-arch').value;
+    updated.notes = modal.querySelector('.edit-notes').value.split('\n').filter(n => n.trim());
+
+    // Protokoller
+    protocolOptions.forEach(proto => {
+      updated.protocols[proto] = modal.querySelector(`[data-proto="${proto}"]`).checked ? '+' : '-';
+    });
+
+    // Diskler
+    diskOptions.forEach(disk => {
+      updated.disks[disk] = modal.querySelector(`[data-disk="${disk}"]`).checked ? '+' : '-';
+    });
+
+    // Veri Azaltma
+    if (product.dataReduction) {
+      updated.dataReduction = {
+        Deduplication: modal.querySelector('.dedup-check')?.checked ? '+' : '-',
+        Compression: modal.querySelector('.compress-check')?.checked ? '+' : '-'
+      };
+    }
+
+    // RAID Levels
+    if (product.raidLevels) {
+      updated.raidLevels = {
+        RAID4: modal.querySelector('.raid4-check')?.checked ? '+' : '-',
+        'RAID-DP': modal.querySelector('.raiddp-check')?.checked ? '+' : '-',
+        'RAID-TEC': modal.querySelector('.raidtec-check')?.checked ? '+' : '-'
+      };
+    }
+
+    products[index] = updated;
+    saveProductsToStorage(products);
+    renderAll();
+    updateAdminProductsList();
+    modal.remove();
+    showToast('✅ Ürün başarıyla güncellendi', 'success');
+  });
+
+  modal.querySelector('.delete-product-btn').addEventListener('click', () => {
+    const confirmed = confirm(`"${product.model}" ürününü silmek istediğinizden emin misiniz?`);
+    if (confirmed) {
+      products.splice(index, 1);
+      saveProductsToStorage(products);
+      renderAll();
+      updateAdminProductsList();
+      modal.remove();
+      showToast('🗑️ Ürün başarıyla silindi', 'success');
+    }
+  });
+
+  return modal;
+}
+
+// Admin ürün listesini güncelle
+function updateAdminProductsList() {
+  const listDiv = document.getElementById('admin-products-list');
+  const searchTerm = document.getElementById('admin-search')?.value?.toLowerCase() || '';
+  const brandFilter = document.getElementById('admin-brand-filter')?.value || '';
+  
+  listDiv.innerHTML = '';
+
+  // Filter ürünler
+  let filtered = products.filter(p => {
+    const matchesSearch = !searchTerm || 
+      p.model.toLowerCase().includes(searchTerm) ||
+      p.family.toLowerCase().includes(searchTerm) ||
+      p.brand.toLowerCase().includes(searchTerm);
+    
+    const matchesBrand = !brandFilter || p.brand === brandFilter;
+    
+    return matchesSearch && matchesBrand;
+  });
+
+  if (filtered.length === 0) {
+    listDiv.innerHTML = `
+      <div style="grid-column:1/-1;padding:40px 20px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:12px;">📦</div>
+        <div style="font-size:14px;color:var(--text-muted);">${searchTerm ? 'Sonuç bulunamadı' : 'Henüz ürün yok'}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">${searchTerm ? 'Farklı bir arama deneyin' : 'Yeni Ürün Ekle sekmesinden başlayın'}</div>
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach((product, idx) => {
+    const actualIndex = products.indexOf(product);
+    const item = document.createElement('div');
+    item.style.cssText = `
+      padding:16px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-lg);
+      cursor:pointer;
+      transition:all var(--transition-normal);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      position:relative;
+      overflow:hidden;
+    `;
+
+    // Brand rengini al
+    const brandColor = BRANDS[product.brand]?.color || 'var(--accent)';
+
+    item.innerHTML = `
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0%, rgba(238,60,67,0.05), transparent);pointer-events:none;"></div>
+      <div style="position:absolute;left:0;top:0;width:3px;height:100%;background:${brandColor};"></div>
+      
+      <div style="position:relative;z-index:1;padding-left:10px;">
+        <div style="font-weight:700;font-size:15px;color:var(--text);line-height:1.3;margin-bottom:6px;">${product.model}</div>
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:8px;">${product.family}</div>
+        
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--accent-glow);color:var(--accent);border:1px solid rgba(238,60,67,0.2);border-radius:100px;font-size:10px;font-weight:600;">
+            🏷️ ${product.badge}
+          </span>
+          <span style="font-size:11px;color:var(--text-muted);">${product.brand}</span>
+        </div>
+
+        ${product.dram !== '—' ? `<div style="font-size:12px;color:var(--text-sub);display:flex;align-items:center;gap:6px;">💾 ${product.dram}</div>` : ''}
+      </div>
+
+      <div style="position:relative;z-index:1;border-top:1px solid var(--border);padding-top:10px;margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="edit-product-quick" data-index="${actualIndex}" style="flex:1;min-width:80px;padding:8px;background:var(--accent-glow);color:var(--accent);border:1px solid var(--border-active);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:11px;transition:all var(--transition-normal);text-transform:uppercase;letter-spacing:0.05em;">✏️ Düzenle</button>
+        <button class="copy-product-btn" data-index="${actualIndex}" style="flex:0;padding:8px 12px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:11px;transition:all var(--transition-normal);">📋</button>
+      </div>
+    `;
+    
+    item.querySelector('.edit-product-quick').addEventListener('click', (e) => {
+      e.stopPropagation();
+      createEditProductModal(actualIndex, product);
+    });
+
+    item.querySelector('.copy-product-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      duplicateProduct(actualIndex);
+    });
+
+    item.addEventListener('mouseenter', () => {
+      item.style.background = 'var(--surface2)';
+      item.style.borderColor = 'var(--border-active)';
+      item.style.boxShadow = 'var(--shadow-card)';
+      item.style.transform = 'translateY(-2px)';
+    });
+
+    item.addEventListener('mouseleave', () => {
+      item.style.background = 'var(--surface)';
+      item.style.borderColor = 'var(--border)';
+      item.style.boxShadow = 'none';
+      item.style.transform = 'translateY(0)';
+    });
+
+    listDiv.appendChild(item);
+  });
+}
+
+/* ============================================================
+   DATA DEFINITIONS
+   ============================================================ */
+
+const BRANDS = {
+  Dell: { color: '#0076CE', bg: 'rgba(0,118,206,0.10)', border: 'rgba(0,118,206,0.35)' },
+  Pure: { color: '#FF6B35', bg: 'rgba(255,107,53,0.10)', border: 'rgba(255,107,53,0.35)' },
+  HPE:  { color: '#00B388', bg: 'rgba(0,179,136,0.10)', border: 'rgba(0,179,136,0.35)' },
+  Huawei: { color: '#CF0A2C', bg: 'rgba(207,10,44,0.10)', border: 'rgba(207,10,44,0.35)' },
+  NetApp: { color: '#009CDE', bg: 'rgba(0,156,222,0.10)', border: 'rgba(0,156,222,0.35)' },
+};
+
+let products = [
+  /* ============ DELL ============ */
+  /* PowerMax */
+  {
+    brand: 'Dell', family: 'PowerMax', model: 'PowerMax 2500',
+    dram: 'DRAM + PMEM',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'+' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'All-Flash NVMe', badgeType: 'flash',
+    archType: 'Scale-Out Block/File',
+    notes: ['All-Flash NVMe Only array — SAS desteği yok', '2 appliance (2×2-node pair) scale-out cluster', '48 slotlu NVMe Shelf desteği', 'Shelf haberleşme: NVMe/PCIe', 'DRAM+PMEM karma bellek mimarisi (12 DRAM + 12 PMEM slot/node)']
+  },
+  {
+    brand: 'Dell', family: 'PowerMax', model: 'PowerMax 8500',
+    dram: 'DRAM + PMEM',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'+' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'All-Flash NVMe', badgeType: 'flash',
+    archType: 'Scale-Out Block/File',
+    notes: ['All-Flash NVMe Only array — SAS desteği yok', '8 appliance (8×2-node pair) scale-out cluster', '48 slotlu NVMe Shelf desteği', 'Shelf haberleşme: Infiniband (switch zorunlu)', 'DRAM+PMEM karma bellek mimarisi']
+  },
+  /* PowerStore */
+  ...['500T','1200T','3200T','3200Q','5200T','5200Q','9200T'].map((m, i) => {
+    const drams = [192,384,768,768,1152,1152,2560];
+    const tlc = ['500T','1200T','3200T','5200T','9200T'].includes(m);
+    const qlc = ['3200Q','5200Q'].includes(m);
+    return {
+      brand: 'Dell', family: 'PowerStore', model: `PowerStore ${m}`,
+      dram: `${drams[i]} GB`,
+      protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+      disks: { 'SAS SSD':'-', 'NVMe TLC SSD': tlc?'+':'-', 'NVMe QLC SSD': qlc?'+':'-', 'NL-SAS':'-', NLSAS:'-' },
+      dataReduction: { Deduplication:'+', Compression:'+' },
+      badge: qlc ? 'QLC Flash' : 'TLC Flash', badgeType: qlc ? 'qlc' : 'flash',
+      archType: 'Scale-Out Block/File (Gen2)',
+      notes: ['PowerStore Gen2 — 25 slotlu şasi', 'All-Flash NVMe Only array — SAS desteği yok', '4 Appliance (4×2-node pair) scale-out cluster', '24 slotlu NVMe Shelf desteği', 'Shelf haberleşme: RoCE']
+    };
+  }),
+  /* PowerScale */
+  ...([
+    { m:'F910', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'F710', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'F210', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A310', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A3100', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A300', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A3000', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'H710', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H7100', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H700', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H7000', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+  ]).map(p => ({
+    brand: 'Dell', family: 'PowerScale', model: `PowerScale ${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:p.iscsi, FC:p.fc, 'NVMe/FC':p.nvmefc, 'NVMe/TCP':p.nvmetcp, FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas, NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.cat, badgeType: p.cat==='ALL FLASH'?'flash': p.cat==='ARCHIVE'?'archive':'hybrid',
+    archType: 'Scale-Out NAS',
+    notes: ['Scale-Out NAS sistemi', p.cat==='ALL FLASH' ? 'Tamamen NVMe flash tabanlı' : p.cat==='ARCHIVE' ? 'NL-SAS arşiv optimizeli' : 'Hybrid flash+NL-SAS']
+  })),
+  /* ObjectScale */
+  ...([
+    { m:'X560', nlsas:'+', nvmetlc:'-', nvmqlc:'-' },
+    { m:'XF960', nlsas:'-', nvmetlc:'+', nvmqlc:'+' },
+    { m:'ECS EX5000', nlsas:'+', nvmetlc:'-', nvmqlc:'-' },
+  ]).map(p => ({
+    brand: 'Dell', family: 'ObjectScale', model: p.m,
+    dram: '—',
+    protocols: { SMB:'-', NFS:'-', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.nvmetlc, 'NVMe QLC SSD':p.nvmqlc, 'NL-SAS':p.nlsas, NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'Object Storage', badgeType: 'object',
+    archType: 'Scale-Out Object',
+    notes: ['Yalnızca S3 protokol desteği', 'Scale-Out Object Storage sistemi']
+  })),
+
+  /* ============ PURE STORAGE ============ */
+  /* FlashArray XL */
+  ...([
+    { m:'XL190 R5' }, { m:'XL170 R5' }, { m:'XL130 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray XL', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Block/File',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray X */
+  ...([
+    { m:'X20' }, { m:'X50 R5' }, { m:'X70 R5' }, { m:'X90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray X', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Block/File',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray C */
+  ...([
+    { m:'RC20' }, { m:'C50 R5' }, { m:'C70 R5' }, { m:'C90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray C', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Unified (Block+File+Object)',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "S3 desteği mevcut — Unified depolama", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray E */
+  ...([
+    { m:'RC20' }, { m:'C50 R5' }, { m:'C70 R5' }, { m:'C90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray E', model: `E-${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Unified',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "S3 desteği mevcut", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray ST */
+  {
+    brand: 'Pure', family: 'FlashArray ST', model: 'FlashArray ST R5',
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'PCIe 5.0 SSD', badgeType: 'flash',
+    archType: 'Scale-Up Unified',
+    notes: ['PCIe 5.0 düz SSD kullanıyor (DFM değil)', 'NVMe/FC ve NVMe/TCP desteği net değil; NVMe/RoCE kesin destekleniyor']
+  },
+  /* FlashBlade EXA */
+  {
+    brand: 'Pure', family: 'FlashBlade EXA', model: 'FlashBlade //EXA',
+    dram: '—',
+    protocols: { SMB:'-', NFS:'+', S3:'-', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'AI Optimized', badgeType: 'ai',
+    archType: 'Scale-Out NAS (AI)',
+    notes: [
+      'Yapay Zeka workload için özel çözüm',
+      'FlashBlade //EXA metadata server olarak çalışıyor — pNFS üzerinden servis veriyor',
+      'Data Node: müşteri kendi sunucularını kullanıyor, Pure Storage yazılımı kurulumu yapılıyor',
+      'Metadata erişim: NFSv4 | Data erişim: NFSv3'
+    ]
+  },
+  /* FlashBlade E */
+  {
+    brand: 'Pure', family: 'FlashBlade E', model: 'FlashBlade E',
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Out File/Object',
+    notes: ["Özel DFM kullanıyor", "Asimetrik Scale-Out sistemi — Control Blade ve Capacity Blade ayrı"]
+  },
+  /* FlashBlade S */
+  ...([
+    { m:'S100' }, { m:'S200' }, { m:'S500' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashBlade S', model: `FlashBlade ${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Out File/Object',
+    notes: ["Özel DFM kullanıyor", "Simetrik Scale-Out sistemi — tüm blade'lerin compute ve storage kaynakları eşit"]
+  })),
+
+  /* ============ HPE ============ */
+  /* Alletra MP B10000 */
+  ...([
+    { m:'B10120', dram:'256 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'+' },
+    { m:'B10130', dram:'256 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'-' },
+    { m:'B10140', dram:'512 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'+' },
+    { m:'B10140(4N)', dram:'512 GB/node', nodes:'4', tier:'SWITCHLESS', tlc:'+', qlc:'-' },
+    { m:'B10230', dram:'256 GB/node', nodes:'2,3,4', tier:'SWITCHED', tlc:'+', qlc:'+' },
+    { m:'B10240', dram:'512 GB/node', nodes:'2,3,4', tier:'SWITCHED', tlc:'+', qlc:'-' },
+  ]).map(p => ({
+    brand: 'HPE', family: 'Alletra MP B10000', model: `Alletra MP ${p.m}`,
+    dram: `${p.dram} (${p.nodes} node)`,
+    protocols: { SMB:'-', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.tier, badgeType: 'flash',
+    archType: 'Scale-Out Block/File (ArcusOS)',
+    notes: [
+      'ArcusOS işletim sistemi',
+      'NFS desteği ArcusOS yeni versiyonunda eklendi (kısıtlı — toplam kapasitenin maks. %20\'si NFS için)',
+      `Topoloji: ${p.tier} (${p.nodes} node konfigürasyonu)`
+    ]
+  })),
+  /* Alletra MP X10000 */
+  {
+    brand: 'HPE', family: 'Alletra MP X10000', model: 'Alletra MP X10000',
+    dram: '—',
+    protocols: { SMB:'-', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'File / Object', badgeType: 'unified',
+    archType: 'Scale-Out File/Object',
+    notes: ['NFS ve S3 protokol desteği', 'Block protokol desteği yok']
+  },
+
+  /* ============ HUAWEI ============ */
+  /* OceanStor Dorado V7 */
+  ...([
+    { m:'18000', dram:'2TB–6TB', ctrl:4 },
+    { m:'8000',  dram:'1TB–4TB', ctrl:4 },
+    { m:'6000',  dram:'1TB–2TB', ctrl:2 },
+    { m:'5000',  dram:'256GB–768GB', ctrl:2 },
+    { m:'3000',  dram:'128GB–256GB', ctrl:2 },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Dorado', model: `OceanStor Dorado ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'+', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: `${p.ctrl}-Ctrl Unified`, badgeType: 'flash',
+    archType: 'Scale-Out & Scale-Up Unified',
+    notes: [
+      `${p.ctrl} Controller — All-Flash Unified`,
+      'Scale-out & Scale-up mimarisi',
+      '8000/18000: Datasheet\'te SAS yok ancak kurulum dökümanında SAS ve NVMe için ayrı controller tipleri tanımlı',
+      p.m === '18000' ? 'Şartnameye girmesi için önerilen Huawei modeli — Şasideki toplam RAM: 6TB\'a kadar' : ''
+    ].filter(Boolean)
+  })),
+  /* OceanStor Capacity Flash */
+  ...([
+    { m:'5310', dram:'128GB–256GB' },
+    { m:'5510', dram:'256GB–2048GB' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Capacity', model: `OceanStor ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'+', 'NL-SAS':'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'QLC Capacity Flash', badgeType: 'qlc',
+    archType: 'Scale-Out & Scale-Up Unified',
+    notes: ['Kapasite optimizeli QLC All-Flash Unified', '2 Controller', 'Scale-out & Scale-up desteği']
+  })),
+  /* OceanStor Pacific */
+  ...([
+    { m:'Pacific 9928', cat:'ALL-FLASH', dram:'Upto 1TB', slots:36, s3:'+', iscsi:'+', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9926', cat:'ALL-FLASH', dram:'Upto 1TB', slots:36, s3:'-', iscsi:'-', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9920', cat:'ALL-FLASH', dram:'Upto 512GB', slots:25, s3:'+', iscsi:'-', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9550', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9546', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9540', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9520', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9350', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9346', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9340', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Pacific', model: `OceanStor ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:p.s3, iSCSI:p.iscsi, FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.cat, badgeType: p.cat==='ALL-FLASH'?'flash':'archive',
+    archType: 'Scale-Out NAS/Object',
+    notes: [`${p.slots} disk slotu`, 'Scale-Out mimarisi (NAS + Object)']
+  })),
+  /* OceanStor (Hybrid) */
+  ...([
+    { m:'18810', smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'18510', smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'6810',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5610',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5510',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5310',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5210',  smb:'+', nfs:'+', s3:'+', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+    { m:'2600',  smb:'+', nfs:'+', s3:'-', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+    { m:'2200',  smb:'-', nfs:'-', s3:'-', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor', model: `OceanStor ${p.m}`,
+    dram: '—',
+    protocols: { SMB:p.smb, NFS:p.nfs, S3:p.s3, iSCSI:'+', FC:'+', 'NVMe/FC':p.nvmefc, 'NVMe/TCP':p.nvmetcp, FICON:'-' },
+    disks: { 'SAS SSD':p.sas, 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'Hybrid Unified', badgeType: 'hybrid',
+    archType: 'Scale-Up Hybrid Unified',
+    notes: ['Hybrid SAS+NVMe mimarisi', 'SAS SSD ve NL-SAS disk desteği']
+  })),
+
+  /* ============ NETAPP ============ */
+  /* AFF A Series */
+  ...([
+    { m:'AFF A1K',  dram:2048, old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A90',  dram:2048, old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A70',  dram:256,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A50',  dram:256,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A30',  dram:128,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A20',  dram:128,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A900', dram:2048, old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A800', dram:1280, old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A400', dram:256,  old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF 250',  dram:128,  old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A150', dram:64,   old:true,  sas:'+', tlc:'+', qlc:'-' },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'AFF A Series', model: p.m,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':p.sas, 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: p.old ? 'Eski (Devam Ediyor)' : 'Güncel', badgeType: p.old ? 'legacy' : 'flash',
+    archType: 'Scale-Up All-Flash Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi', 'RAID-DP ve RAID-TEC destekli', 'RAID1/5/6/TP desteklenmiyor']
+  })),
+  /* AFF C Series */
+  ...([
+    { m:'C400', dram:256  },
+    { m:'C250', dram:128  },
+    { m:'C80',  dram:512  },
+    { m:'C60',  dram:128  },
+    { m:'C30',  dram:128  },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'AFF C Series', model: `AFF ${p.m}`,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: 'QLC Flash', badgeType: 'qlc',
+    archType: 'Scale-Up QLC Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi — QLC NVMe optimizeli', 'Kapasite odaklı All-Flash Unified sistem', 'RAID-DP ve RAID-TEC destekli']
+  })),
+  /* FAS Series */
+  ...([
+    { m:'FAS90',   dram:1024, old:false, tlc:'+' },
+    { m:'FAS70',   dram:256,  old:false, tlc:'+' },
+    { m:'FAS50',   dram:128,  old:false, tlc:'-' },
+    { m:'FAS2750', dram:64,   old:true,  tlc:'-' },
+    { m:'FAS2820', dram:128,  old:true,  tlc:'-' },
+    { m:'FAS8300', dram:256,  old:true,  tlc:'-' },
+    { m:'FAS8700', dram:512,  old:true,  tlc:'-' },
+    { m:'FAS9500', dram:2048, old:true,  tlc:'-' },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'FAS Series', model: p.m,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'+', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':'-', 'NL-SAS':'+', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: p.old ? 'Eski (Devam Ediyor)' : 'Güncel', badgeType: p.old ? 'legacy' : 'hybrid',
+    archType: 'Scale-Up Hybrid Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi', 'SAS SSD + NL-SAS disk desteği', 'Hybrid depolama — flash + HDD']
+  })),
+];
+
+// localStorage'dan veri yüklemeyi dene
+const storedProducts = loadProductsFromStorage();
+if (storedProducts && storedProducts.length > 0) {
+  products = storedProducts;
+}
+
+/* ============================================================
+   BADGE STYLES
+   ============================================================ */
+const badgeStyles = {
+  flash:   { bg: 'rgba(96,165,250,0.12)',  color: '#60A5FA', border: 'rgba(96,165,250,0.3)' },
+  qlc:     { bg: 'rgba(167,139,250,0.12)', color: '#A78BFA', border: 'rgba(167,139,250,0.3)' },
+  archive: { bg: 'rgba(251,191,36,0.12)',  color: '#FBBF24', border: 'rgba(251,191,36,0.3)' },
+  hybrid:  { bg: 'rgba(52,211,153,0.12)',  color: '#34D399', border: 'rgba(52,211,153,0.3)' },
+  object:  { bg: 'rgba(249,115,22,0.12)',  color: '#F97316', border: 'rgba(249,115,22,0.3)' },
+  ai:      { bg: 'rgba(236,72,153,0.12)',  color: '#EC4899', border: 'rgba(236,72,153,0.3)' },
+  unified: { bg: 'rgba(34,211,238,0.12)',  color: '#22D3EE', border: 'rgba(34,211,238,0.3)' },
+  legacy:  { bg: 'rgba(107,114,128,0.12)', color: '#9CA3AF', border: 'rgba(107,114,128,0.3)' },
+};
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function buildCard(p) {
+  const brand = BRANDS[p.brand];
+  const bs = badgeStyles[p.badgeType] || badgeStyles.flash;
+
+  // Protocols
+  const protoHtml = Object.entries(p.protocols).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name}</span>
+    </div>`).join('');
+
+  // Disks
+  const diskHtml = Object.entries(p.disks).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name}</span>
+    </div>`).join('');
+
+  // Data Reduction
+  const drHtml = Object.entries(p.dataReduction).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name==='Deduplication'?'Dedup':'Sıkıştırma'}</span>
+    </div>`).join('');
+
+  // RAID (NetApp)
+  let raidHtml = '';
+  if (p.raidLevels) {
+    const raidItems = Object.entries(p.raidLevels).map(([name, val]) => `
+      <div class="spec-item ${val==='+'?'yes':'no'}">
+        <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+        <span class="spec-item-name">${name}</span>
+      </div>`).join('');
+    raidHtml = `
+      <div class="spec-section">
+        <div class="spec-section-title">RAID Seviyeleri</div>
+        <div class="spec-grid raid-grid">${raidItems}</div>
+      </div>`;
+  }
+
+// Notes
+let notesHtml = '';
+if (p.notes && p.notes.length) {
+  const items = p.notes.map(n => `<li>${n}</li>`).join('');
+  notesHtml = `
+    <div class="card-notes">
+      <div class="card-notes-title">Notlar</div>
+      <ul>${items}</ul>
+    </div>`;
+}
+
+// Arch badge
+const archHtml = p.archType
+  ? `<div class="badge" style="background:rgba(107,114,128,0.1);color:var(--text-muted);border:1px solid var(--border);font-size:9px;">${p.archType}</div>`
+  : '';
+
+// RETURN CARD
+return `
+  <div class="product-card"
+       style="--brand-color:${brand.color}"
+       data-brand="${p.brand}"
+       data-family="${p.family}"
+       data-model="${(p.family + ' ' + p.model).toLowerCase()}"
+       data-protocols="${Object.entries(p.protocols).filter(([,v])=>v==='+').map(([k])=>k).join(',')}"
+       data-disks="${Object.entries(p.disks).filter(([,v])=>v==='+').map(([k])=>k).join(',')}"
+       data-dr="${Object.entries(p.dataReduction).filter(([,v])=>v==='+').map(([k])=>k).join(',')}">
+
+    <!-- HEADER (CLICKABLE) -->
+    <div class="card-header">
+      <div class="card-title-group">
+        <div class="card-family">${p.family}</div>
+        <div class="card-model">${p.model}</div>
+      </div>
+
+      <div class="card-badges">
+        <div class="badge" style="background:${bs.bg};color:${bs.color};border:1px solid ${bs.border};">
+          ${p.badge}
+        </div>
+        ${archHtml}
+      </div>
+    </div>
+
+    <!-- BODY (DEFAULT CLOSED) -->
+    <div class="card-body collapsed">
+      ${p.dram !== '—' ? `
+      <div class="dram-row">
+        <span class="dram-label">DRAM / Bellek</span>
+        <span class="dram-val">${p.dram}</span>
+      </div>` : ''}
+
+      <div class="spec-section">
+        <div class="spec-section-title">Protokoller</div>
+        <div class="spec-grid">${protoHtml}</div>
+      </div>
+
+      <div class="spec-section">
+        <div class="spec-section-title">Disk Tipleri</div>
+        <div class="spec-grid">${diskHtml}</div>
+      </div>
+
+      <div class="spec-section">
+        <div class="spec-section-title">Veri Azaltma</div>
+        <div class="spec-grid">${drHtml}</div>
+      </div>
+
+      ${raidHtml}
+      ${notesHtml}
+    </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   BRAND SECTION
+   ============================================================ */
+function buildBrandSection(brand, cards) {
+  const b = BRANDS[brand];
+  const brandLabel = brand === 'Pure' ? 'Pure Storage' : brand;
+
+  return `
+  <div class="brand-section" data-brand-section="${brand}">
+    <div class="brand-section-header">
+      <div class="brand-logo-badge"
+           style="color:${b.color};background:${b.bg};border-color:${b.border};">
+        ${brandLabel}
+      </div>
+      <span class="brand-section-count">${cards.length} model</span>
+    </div>
+
+    <div class="brand-grid" id="grid-${brand}">
+      ${cards.map(buildCard).join('')}
+    </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  const wrap = document.getElementById('products-wrap');
+  const empty = document.getElementById('empty-state');
+
+  const brandOrder = ['Dell', 'Pure', 'HPE', 'Huawei', 'NetApp'];
+
+  let html = '';
+  for (const brand of brandOrder) {
+    const cards = products.filter(p => p.brand === brand);
+    html += buildBrandSection(brand, cards);
+  }
+
+  wrap.innerHTML = empty.outerHTML + html;
+
+  document.getElementById('total-products').textContent = products.length;
+
+  applyFilters();
+
+  // ✅ Kartları başlangıçta kapalı yap
+  document.querySelectorAll('.card-body').forEach(b => {
+    b.classList.add('collapsed');
+  });
+
+  // ✅ Kart başlıklarına tıklama özelliği - Modal aç
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const card = header.closest('.product-card');
+      const body = card.querySelector('.card-body');
+      const family = card.querySelector('.card-family').textContent;
+      const model = card.querySelector('.card-model').textContent;
+      const badges = card.querySelector('.card-badges').innerHTML;
+      const bodyContent = body.innerHTML;
+
+      // Modal doldur
+      document.getElementById('modal-family').textContent = family;
+      document.getElementById('modal-model').textContent = model;
+      document.getElementById('modal-badges').innerHTML = badges;
+      document.getElementById('modal-body').innerHTML = bodyContent;
+
+      // Modal aç
+      document.getElementById('product-modal').classList.add('visible');
+    });
+  });
+
+  // ✅ Modal kapat butonuna tıklama
+  document.getElementById('modal-close').addEventListener('click', () => {
+    document.getElementById('product-modal').classList.remove('visible');
+  });
+
+  // ✅ Modal backdrop'e tıklandığında kapat
+  document.getElementById('product-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'product-modal') {
+      document.getElementById('product-modal').classList.remove('visible');
+    }
+  });
+
+  // ✅ ESC tuşu ile modal'ı kapat
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('product-modal').classList.remove('visible');
+    }
+  });
+
+  // ✅ SEARCH INPUT EVENT LISTENER
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.removeEventListener('input', handleSearchInput);
+    searchInput.addEventListener('input', handleSearchInput);
+  }
+
+  // ✅ THEME TOGGLE EVENT LISTENER
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.removeEventListener('click', handleThemeToggle);
+    themeToggle.addEventListener('click', handleThemeToggle);
+  }
+
+  // ✅ EXPAND / COLLAPSE ALL EVENT LISTENERS
+  const expandBtn = document.getElementById('expand-all');
+  const collapseBtn = document.getElementById('collapse-all');
+  
+  if (expandBtn) {
+    expandBtn.removeEventListener('click', handleExpandAll);
+    expandBtn.addEventListener('click', handleExpandAll);
+  }
+  
+  if (collapseBtn) {
+    collapseBtn.removeEventListener('click', handleCollapseAll);
+    collapseBtn.addEventListener('click', handleCollapseAll);
+  }
+}
+/* ============================================================
+   FILTERING
+   ============================================================ */
+
+// Marka-Familie mapping'ı
+const familiesByBrand = {
+  Dell: ['PowerMax', 'PowerStore', 'PowerScale', 'ObjectScale'],
+  Pure: ['FlashArray XL', 'FlashArray X', 'FlashArray C', 'FlashArray E', 'FlashArray ST', 'FlashBlade EXA', 'FlashBlade E', 'FlashBlade S'],
+  HPE: ['Alletra MP B10000', 'Alletra MP X10000'],
+  Huawei: ['OceanStor Dorado', 'OceanStor Capacity', 'OceanStor Pacific', 'OceanStor'],
+  NetApp: ['AFF A Series', 'AFF C Series', 'FAS Series']
+};
+
+let activeBrand      = null;  // Single brand selection
+let activeProtocols  = [];
+let activeDisks      = [];
+let activeFamily     = 'all';
+let searchQuery      = '';
+
+// Search input handler
+function handleSearchInput(e) {
+  searchQuery = e.target.value.trim();
+  applyFilters();
+}
+
+// Theme toggle handler
+function handleThemeToggle() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+
+// Expand all cards handler
+function handleExpandAll() {
+  document.querySelectorAll('.card-body').forEach(body => {
+    body.classList.remove('collapsed');
+  });
+}
+
+// Collapse all cards handler
+function handleCollapseAll() {
+  document.querySelectorAll('.card-body').forEach(body => {
+    body.classList.add('collapsed');
+  });
+}
+
+// Ürün ailesi select'ini güncelleyen fonksiyon
+function updateFamilyFilter() {
+  const familySelect = document.getElementById('family-filter');
+  const selectedFamily = familySelect.value;
+  
+  // Select'i temizle (Tüm Aileler hariç)
+  familySelect.innerHTML = '<option value="all">Tüm Aileler</option>';
+  
+  let optionsToAdd = [];
+  
+  if (activeBrand) {
+    // Sadece seçili markanın ailelerini ekle
+    const families = familiesByBrand[activeBrand] || [];
+    families.forEach(family => {
+      optionsToAdd.push(`<option value="${family}">${family}</option>`);
+    });
+  } else {
+    // Tüm markaların ailelerini ekle (grouped)
+    Object.entries(familiesByBrand).forEach(([brand, families]) => {
+      optionsToAdd.push(`<optgroup label="${brand === 'Pure' ? 'Pure Storage' : brand}">`);
+      families.forEach(family => {
+        optionsToAdd.push(`<option value="${family}">${family}</option>`);
+      });
+      optionsToAdd.push('</optgroup>');
+    });
+  }
+  
+  familySelect.innerHTML += optionsToAdd.join('');
+  
+  // Eğer önceki seçim hala mevcut ise koru, değilse 'all' yap
+  if (familySelect.querySelector(`option[value="${selectedFamily}"]`)) {
+    familySelect.value = selectedFamily;
+    activeFamily = selectedFamily;
+  } else {
+    familySelect.value = 'all';
+    activeFamily = 'all';
+  }
+}
+
+function applyFilters() {
+  const cards = document.querySelectorAll('.product-card');
+  let visible = 0;
+
+  cards.forEach(card => {
+    const brand     = card.dataset.brand;
+    const family    = card.dataset.family;
+    const model     = card.dataset.model;
+    const protocols = card.dataset.protocols;
+    const disks     = card.dataset.disks;
+
+    let show = true;
+
+    // Brand filter - single select
+    if (activeBrand && brand !== activeBrand) show = false;
+
+    // Protocol filter - HEPSİ desteklemeli
+    if (activeProtocols.length && !activeProtocols.every(p => protocols.includes(p))) show = false;
+
+    // Disk filter - HEPSİ desteklemeli
+    if (activeDisks.length && !activeDisks.every(d => disks.includes(d))) show = false;
+
+    // Family filter - exact match
+    if (activeFamily !== 'all' && family !== activeFamily) show = false;
+
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      if (!model.includes(query)) {
+        show = false;
+      }
+    }
+
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  document.querySelectorAll('.brand-section').forEach(section => {
+    const hasVisible = [...section.querySelectorAll('.product-card')]
+      .some(c => !c.classList.contains('hidden'));
+    section.classList.toggle('hidden', !hasVisible);
+  });
+
+  document.getElementById('result-num').textContent = visible;
+  document.getElementById('shown-count').textContent = visible;
+
+  const empty = document.getElementById('empty-state');
+  empty.classList.toggle('visible', visible === 0);
+}
+
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  
+  // 🎯 İlk açılışta ürün ailesi select'ini başlat
+  updateFamilyFilter();
+
+  // Brand pills (single select)
+document.getElementById('brand-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-brand]');
+  if (!pill) return;
+
+  const val = pill.dataset.brand;
+
+  // Tüm brand pill'lerini deselect et
+  document.querySelectorAll('[data-brand].pill').forEach(p => p.classList.remove('active'));
+  
+  // Seçili pill'i aktif yap
+  pill.classList.add('active');
+  
+  // Brand değerini güncelle
+  if (val === 'all') {
+    activeBrand = null;
+  } else {
+    activeBrand = val;
+  }
+
+  console.log('Seçili Marka:', activeBrand); // Debug
+  
+  // 🎯 Marka değiştiğinde ürün ailesi 'all' yap
+  activeFamily = 'all';
+  document.getElementById('family-filter').value = 'all';
+  
+  // 🎯 Ürün ailesi select'ini güncelle
+  updateFamilyFilter();
+  
+  applyFilters();
+});
+
+  // Protocol pills (single select)
+  document.getElementById('protocol-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-proto]');
+  if (!pill) return;
+
+  const val = pill.dataset.proto;
+
+  if (val === 'all') {
+    activeProtocols = [];
+    document.querySelectorAll('[data-proto].pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  } else {
+    document.querySelector('[data-proto="all"]').classList.remove('active');
+
+    pill.classList.toggle('active');
+
+    if (activeProtocols.includes(val)) {
+      activeProtocols = activeProtocols.filter(p => p !== val);
+    } else {
+      activeProtocols.push(val);
+    }
+
+    if (activeProtocols.length === 0) {
+      document.querySelector('[data-proto="all"]').classList.add('active');
+    }
+  }
+
+  applyFilters();
+});
+
+  // Disk pills (single select)
+  document.getElementById('disk-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-disk]');
+  if (!pill) return;
+
+  const val = pill.dataset.disk;
+
+  if (val === 'all') {
+    activeDisks = [];
+    document.querySelectorAll('[data-disk].pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  } else {
+    document.querySelector('[data-disk="all"]').classList.remove('active');
+
+    pill.classList.toggle('active');
+
+    if (activeDisks.includes(val)) {
+      activeDisks = activeDisks.filter(d => d !== val);
+    } else {
+      activeDisks.push(val);
+    }
+
+    if (activeDisks.length === 0) {
+      document.querySelector('[data-disk="all"]').classList.add('active');
+    }
+  }
+
+  applyFilters();
+});
+
+  // Family select
+  document.getElementById('family-filter').addEventListener('change', e => {
+    activeFamily = e.target.value;
+    applyFilters();
+  });
+
+  // Reset
+document.getElementById('reset-filters').addEventListener('click', () => {
+  activeBrand = null;
+  activeProtocols = [];
+  activeDisks = [];
+  activeFamily = 'all';
+  searchQuery = '';
+
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+
+  document.querySelector('[data-brand="all"]').classList.add('active');
+  document.querySelector('[data-proto="all"]').classList.add('active');
+  document.querySelector('[data-disk="all"]').classList.add('active');
+
+  document.getElementById('family-filter').value = 'all';
+  document.getElementById('search-input').value = '';
+
+  // 🎯 Ürün ailesi select'ini başlangıç haline getir
+  updateFamilyFilter();
+
+  applyFilters();
+});
+
+  // Theme toggle & LocalStorage
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle.addEventListener('click', handleThemeToggle);
+  
+  // Restore theme from localStorage
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeToggle.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+  }
+
+  /* ============================================================
+     KEYBOARD SHORTCUTS
+     ============================================================ */
+  document.addEventListener('keydown', (e) => {
+    // Admin panelini aç: Ctrl+Shift+A
+    if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
+      e.preventDefault();
+      adminModal.classList.add('visible');
+    }
+    
+    // Modal'ı kapat: Escape
+    if (e.key === 'Escape') {
+      document.getElementById('product-modal').classList.remove('visible');
+      document.getElementById('admin-modal').classList.remove('visible');
+    }
+    
+    // Tema değiştir: Ctrl+Shift+T
+    if (e.ctrlKey && e.shiftKey && e.code === 'KeyT') {
+      e.preventDefault();
+      handleThemeToggle();
+    }
+
+    // Admin search'e focus: Ctrl+F admin açıkken
+    if (e.ctrlKey && e.code === 'KeyF' && adminModal.classList.contains('visible')) {
+      e.preventDefault();
+      document.getElementById('admin-search')?.focus();
+    }
+  });
+
+  /* ============================================================
+     ADMIN PANEL HANDLERS
+     ============================================================ */
+  const adminBtn = document.getElementById('admin-btn');
+  const adminModal = document.getElementById('admin-modal');
+  const adminModalClose = document.getElementById('admin-modal-close');
+  const adminLoginBtn = document.getElementById('admin-login-btn');
+  const adminPasswordInput = document.getElementById('admin-password');
+  const adminLogoutBtn = document.getElementById('logout-btn');
+  const adminResetDataBtn = document.getElementById('reset-data-btn');
+  const createProductForm = document.getElementById('create-product-form');
+  const adminTabs = document.querySelectorAll('.admin-tab');
+
+  // Admin paneli aç
+  adminBtn.addEventListener('click', () => {
+    adminModal.classList.add('visible');
+  });
+
+  // Admin paneli kapat
+  adminModalClose.addEventListener('click', () => {
+    adminModal.classList.remove('visible');
+  });
+
+  adminModal.addEventListener('click', (e) => {
+    if (e.target === adminModal) {
+      adminModal.classList.remove('visible');
+    }
+  });
+
+  // Admin giriş
+  adminLoginBtn.addEventListener('click', () => {
+    const password = adminPasswordInput.value;
+    if (authenticateAdmin(password)) {
+      adminLoggedIn = true;
+      document.getElementById('admin-login-section').style.display = 'none';
+      document.getElementById('admin-content-section').style.display = 'block';
+      document.getElementById('admin-status').textContent = '✓ Giriş Yapılmış';
+      document.getElementById('admin-status').style.color = 'var(--yes)';
+      adminPasswordInput.value = '';
+      updateAdminProductsList();
+      showToast('🔓 Admin paneline hoş geldiniz', 'success');
+    } else {
+      showToast('❌ Yanlış şifre!', 'error');
+    }
+  });
+
+  // Enter tuşu ile giriş
+  adminPasswordInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') adminLoginBtn.click();
+  });
+
+  // Admin çıkış
+  adminLogoutBtn.addEventListener('click', () => {
+    adminLoggedIn = false;
+    document.getElementById('admin-login-section').style.display = 'block';
+    document.getElementById('admin-content-section').style.display = 'none';
+    document.getElementById('admin-status').textContent = 'Giriş yapınız';
+    document.getElementById('admin-status').style.color = 'var(--text-muted)';
+    adminPasswordInput.value = '';
+    showToast('👋 Admin panelinden çıkış yapıldı', 'info');
+  });
+
+  // Verileri sıfırla
+  adminResetDataBtn.addEventListener('click', () => {
+    if (confirm('TÜM ÜRÜN VERİLERİ SILINECEK ve varsayılan ürünler yüklenecek. Emin misiniz?')) {
+      localStorage.removeItem('storageMatrix_products');
+      showToast('🔄 Veriler sıfırlanıyor...', 'info');
+      setTimeout(() => location.reload(), 1500);
+    }
+  });
+
+  // Tab değiştir
+  adminTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const tabName = tab.dataset.tab;
+      
+      // Tüm tab'ları deaktif yap
+      adminTabs.forEach(t => {
+        t.style.color = 'var(--text-muted)';
+        t.style.borderBottom = 'none';
+      });
+      
+      // Seçili tab'ı aktif yap
+      tab.style.color = 'var(--text)';
+      tab.style.borderBottom = '2px solid var(--accent)';
+      
+      // Tüm içerikleri gizle
+      document.querySelectorAll('.admin-tab-content').forEach(content => {
+        content.style.display = 'none';
+      });
+      
+      // Seçili içeriği göster
+      document.getElementById(`tab-${tabName}`).style.display = 'block';
+    });
+  });
+
+  // Yeni ürün oluştur
+  createProductForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const formData = {
+      brand: document.getElementById('new-brand').value,
+      family: document.getElementById('new-family').value,
+      model: document.getElementById('new-model').value,
+      dram: document.getElementById('new-dram').value || '—',
+      badge: document.getElementById('new-badge').value || 'Standart',
+      archType: document.getElementById('new-arch').value || 'Scale-Up'
+    };
+
+    // Validasyon
+    const validation = validateProductForm(formData);
+    if (!validation.valid) {
+      showToast('⚠️ ' + validation.errors[0], 'error');
+      return;
+    }
+
+    const newProduct = {
+      ...formData,
+      protocols: {
+        SMB: '-', NFS: '-', S3: '-', iSCSI: '-', FC: '-',
+        'NVMe/FC': '-', 'NVMe/TCP': '-', FICON: '-'
+      },
+      disks: {
+        'SAS SSD': '-', 'NVMe TLC SSD': '-', 'NVMe QLC SSD': '-', 'NL-SAS': '-'
+      },
+      dataReduction: { Deduplication: '-', Compression: '-' },
+      badgeType: 'flash',
+      notes: []
+    };
+
+    products.push(newProduct);
+    saveProductsToStorage(products);
+    renderAll();
+    updateAdminProductsList();
+
+    // Formu temizle
+    createProductForm.reset();
+    showToast('✅ Ürün başarıyla oluşturuldu', 'success');
+  });
+
+  // Admin Search
+  const adminSearch = document.getElementById('admin-search');
+  const adminBrandFilter = document.getElementById('admin-brand-filter');
+  if (adminSearch) {
+    adminSearch.addEventListener('input', () => updateAdminProductsList());
+  }
+  if (adminBrandFilter) {
+    adminBrandFilter.addEventListener('change', () => updateAdminProductsList());
+  }
+
+  // İstatistikler
+  const adminStatsBtn = document.getElementById('admin-stats-btn');
+  if (adminStatsBtn) {
+    adminStatsBtn.addEventListener('click', () => {
+      const statsPanel = document.getElementById('admin-stats-panel');
+      const statsContent = document.getElementById('stats-content');
+      
+      if (statsPanel.style.display === 'none') {
+        const stats = getProductStats();
+        let html = `
+          <div style="padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-align:center;">
+            <div style="font-size:24px;font-weight:700;color:var(--accent);">${stats.total}</div>
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Toplam Ürün</div>
+          </div>
+        `;
+        
+        Object.entries(stats.byBrand).forEach(([brand, count]) => {
+          html += `
+            <div style="padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-align:center;">
+              <div style="font-size:18px;font-weight:700;color:${BRANDS[brand].color};">${count}</div>
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:600;">${brand}</div>
+            </div>
+          `;
+        });
+        
+        statsContent.innerHTML = html;
+        statsPanel.style.display = 'grid';
+      } else {
+        statsPanel.style.display = 'none';
+      }
+    });
+  }
+
+  // Export
+  const adminExportBtn = document.getElementById('admin-export-btn');
+  if (adminExportBtn) {
+    adminExportBtn.addEventListener('click', () => {
+      exportProductsToJSON();
+    });
+  }
+
+  // Import
+  const adminImportBtn = document.getElementById('admin-import-btn');
+  const adminImportFile = document.getElementById('admin-import-file');
+  if (adminImportBtn) {
+    adminImportBtn.addEventListener('click', () => {
+      adminImportFile?.click();
+    });
+  }
+  if (adminImportFile) {
+    adminImportFile.addEventListener('change', (e) => {
+      if (e.target.files[0]) {
+        importProductsFromJSON(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+  }
+});
+
+</script>
+</body>
+</html>
